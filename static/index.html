@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northstar Homes</title>
+  <style>
+    :root {
+      --navy: #0e1f2f;
+      --navy-deep: #081420;
+      --gold: #c9a15a;
+      --cream: #f6f2ea;
+      --slate: #4b5b66;
+      --user-bubble: #1c3346;
+      --agent-bubble: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--cream);
+      color: var(--navy-deep);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      background: var(--cream);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(8, 20, 32, 0.18);
+      display: flex;
+      flex-direction: column;
+      height: 88vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+      color: var(--cream);
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header .brand {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 22px;
+      letter-spacing: 0.5px;
+    }
+
+    header .brand span {
+      color: var(--gold);
+    }
+
+    header .project {
+      font-size: 12px;
+      color: #b9c4cc;
+      margin-top: 2px;
+    }
+
+    #endBtn {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    #endBtn:hover {
+      background: var(--gold);
+      color: var(--navy-deep);
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bubble {
+      max-width: 78%;
+      padding: 11px 15px;
+      border-radius: 14px;
+      line-height: 1.45;
+      font-size: 14.5px;
+      white-space: pre-wrap;
+    }
+
+    .agent {
+      align-self: flex-start;
+      background: var(--agent-bubble);
+      border: 1px solid #e4dcc9;
+      border-bottom-left-radius: 3px;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: var(--user-bubble);
+      color: white;
+      border-bottom-right-radius: 3px;
+    }
+
+    .event-tag {
+      align-self: center;
+      font-size: 11px;
+      color: var(--slate);
+      background: #eee6d2;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    form#chatForm {
+      display: flex;
+      gap: 10px;
+      padding: 16px;
+      background: white;
+      border-top: 1px solid #e4dcc9;
+    }
+
+    #msgInput {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #d8d0bd;
+      font-size: 14.5px;
+    }
+
+    #msgInput:focus {
+      outline: 2px solid var(--gold);
+    }
+
+    button[type="submit"] {
+      background: var(--navy);
+      color: var(--cream);
+      border: none;
+      padding: 0 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button[type="submit"]:hover {
+      background: var(--navy-deep);
+    }
+
+    #analyticsPanel {
+      display: none;
+      padding: 18px 20px;
+      background: #fbfaf5;
+      border-top: 1px solid #e4dcc9;
+      font-size: 13px;
+      max-height: 40%;
+      overflow-y: auto;
+    }
+
+    #analyticsPanel h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: var(--navy);
+    }
+
+    #analyticsPanel pre {
+      white-space: pre-wrap;
+      background: var(--navy-deep);
+      color: #d7e2e8;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <div class="brand">Northstar <span>Homes</span></div>
+        <div class="project">Riya · AI Sales Assistant · Project Northstar One, Sector 79, Gurugram</div>
+      </div>
+      <button id="endBtn">End & Analyze</button>
+    </header>
+    <div id="messages"></div>
+    <form id="chatForm">
+      <input id="msgInput" autocomplete="off" placeholder="Type in English, Hindi, or Hinglish…" />
+      <button type="submit">Send</button>
+    </form>
+    <div id="analyticsPanel"></div>
+  </div>
+
+  <script>
+    let sessionId = null;
+
+    const messagesEl = document.getElementById('messages');
+    const form = document.getElementById('chatForm');
+    const input = document.getElementById('msgInput');
+    const endBtn = document.getElementById('endBtn');
+    const analyticsPanel = document.getElementById('analyticsPanel');
+
+    function addBubble(text, who) {
+      const div = document.createElement('div');
+      div.className = 'bubble ' + who;
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function addEventTag(events) {
+      events.forEach(e => {
+        const div = document.createElement('div');
+        div.className = 'event-tag';
+        div.textContent = `⚙ ${e.tool} → ${e.result.status}`;
+        messagesEl.appendChild(div);
+      });
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    // Greet on load
+    addBubble("Namaste! Main Riya bol rahi hoon Northstar Homes se. Main aapki madad kar sakti hoon Project Northstar One, Sector 79 Gurugram ke baare mein — 2 BHK aur 3 BHK homes available hain. Aap kis tarah ka ghar dhundh rahe hain?", 'agent');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = input.value.trim();
+      if (!msg) return;
+      addBubble(msg, 'user');
+      input.value = '';
+
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sessionId, message: msg })
+      });
+      const data = await res.json();
+      sessionId = data.session_id;
+      addBubble(data.reply, 'agent');
+      if (data.events && data.events.length) addEventTag(data.events);
+    });
+
+    endBtn.addEventListener('click', async () => {
+      if (!sessionId) { alert('Start a conversation first.'); return; }
+      analyticsPanel.style.display = 'block';
+      analyticsPanel.innerHTML = '<h3>Generating analytics…</h3>';
+      const res = await fetch(`/api/end/${sessionId}`, { method: 'POST' });
+      const data = await res.json();
+      analyticsPanel.innerHTML = '<h3>Conversation Analytics</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+    });
+  </script>
+</body>
+
+</html>
