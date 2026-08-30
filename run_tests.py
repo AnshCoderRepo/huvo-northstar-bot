@@ -19,6 +19,7 @@ provided sequence of inputs.
 import re
 import json
 import sys
+import time
 from pathlib import Path
 import requests
 
@@ -72,6 +73,7 @@ def run_cases():
         session_id = None
         replies = []
         for msg in case["inputs"]:
+            time.sleep(4.0)
             result = send_chat(msg, session_id)
             session_id = result.get("session_id")
             replies.append(result.get("reply"))

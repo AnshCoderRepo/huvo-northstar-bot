@@ -4,214 +4,344 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Northstar Homes</title>
+  <title>Northstar Homes — Chat with Riya</title>
+  
+  <!-- Import Outfit and Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
   <style>
     :root {
-      --navy: #0e1f2f;
-      --navy-deep: #081420;
-      --gold: #c9a15a;
-      --cream: #f6f2ea;
-      --slate: #4b5b66;
-      --user-bubble: #1c3346;
-      --agent-bubble: #ffffff;
+      --bg-dark: #070c14;
+      --bg-card: #0d1622;
+      --bg-input: #121e2f;
+      --bg-chat-bubble-agent: #16253b;
+      --bg-chat-bubble-user: linear-gradient(135deg, #a87f32 0%, #c59b48 100%);
+      --accent-gold: #c59b48;
+      --accent-gold-glow: rgba(197, 155, 72, 0.2);
+      --text-white: #ffffff;
+      --text-gray: #8a99ad;
+      --text-muted: #53647c;
+      --border-color: #1b2a3f;
+      
+      --color-success: #10b981;
+      --color-warning: #f59e0b;
+      --color-danger: #ef4444;
+      --color-info: #3b82f6;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--cream);
-      color: var(--navy-deep);
+      font-family: 'Outfit', 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-white);
       min-height: 100vh;
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 24px;
+      align-items: center;
+      padding: 20px;
+      background-image: radial-gradient(circle at 10% 20%, rgba(197, 155, 72, 0.05) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.03) 0%, transparent 40%);
     }
 
-    .app {
+    .app-container {
       width: 100%;
-      max-width: 720px;
-      background: var(--cream);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 20px 60px rgba(8, 20, 32, 0.18);
+      max-width: 800px;
+      height: 85vh;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
       display: flex;
       flex-direction: column;
-      height: 88vh;
+      overflow: hidden;
+      transition: all 0.3s ease;
     }
 
     header {
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
-      color: var(--cream);
-      padding: 22px 26px;
+      background: linear-gradient(90deg, #0d1622 0%, #16253b 100%);
+      padding: 20px 30px;
+      border-bottom: 1px solid var(--border-color);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
     }
 
-    header .brand {
-      font-family: Georgia, 'Times New Roman', serif;
-      font-size: 22px;
+    .brand-section {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-section h1 {
+      font-size: 24px;
+      font-weight: 700;
       letter-spacing: 0.5px;
     }
 
-    header .brand span {
-      color: var(--gold);
+    .brand-section h1 span {
+      color: var(--accent-gold);
     }
 
-    header .project {
-      font-size: 12px;
-      color: #b9c4cc;
-      margin-top: 2px;
+    .brand-section p {
+      font-size: 13px;
+      color: var(--text-gray);
+      margin-top: 4px;
+      font-family: 'Inter', sans-serif;
     }
 
-    #endBtn {
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-link {
       background: transparent;
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      padding: 8px 14px;
-      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      color: var(--text-gray);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 500;
       font-size: 13px;
       cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Outfit', sans-serif;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    #endBtn:hover {
-      background: var(--gold);
-      color: var(--navy-deep);
+    .nav-link:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .end-btn {
+      background: transparent;
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .end-btn:hover {
+      background: var(--accent-gold);
+      color: var(--bg-dark);
+      box-shadow: 0 0 15px var(--accent-gold-glow);
+    }
+
+    /* Chat View */
+    .chat-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     #messages {
       flex: 1;
       overflow-y: auto;
-      padding: 20px;
+      padding: 25px 30px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
+      background: linear-gradient(180deg, rgba(7, 12, 20, 0.2) 0%, rgba(13, 22, 34, 0.4) 100%);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
     }
 
     .bubble {
-      max-width: 78%;
-      padding: 11px 15px;
-      border-radius: 14px;
-      line-height: 1.45;
-      font-size: 14.5px;
-      white-space: pre-wrap;
+      max-width: 75%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      line-height: 1.5;
+      font-size: 15px;
+      word-wrap: break-word;
+      font-family: 'Inter', sans-serif;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      position: relative;
+      animation: fadeIn 0.3s ease forwards;
     }
 
-    .agent {
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bubble.agent {
       align-self: flex-start;
-      background: var(--agent-bubble);
-      border: 1px solid #e4dcc9;
-      border-bottom-left-radius: 3px;
+      background-color: var(--bg-chat-bubble-agent);
+      border: 1px solid var(--border-color);
+      border-bottom-left-radius: 4px;
+      color: #e2e8f0;
     }
 
-    .user {
+    .bubble.user {
       align-self: flex-end;
-      background: var(--user-bubble);
-      color: white;
-      border-bottom-right-radius: 3px;
+      background: var(--bg-chat-bubble-user);
+      color: var(--bg-dark);
+      font-weight: 500;
+      border-bottom-right-radius: 4px;
     }
 
     .event-tag {
       align-self: center;
-      font-size: 11px;
-      color: var(--slate);
-      background: #eee6d2;
-      padding: 4px 10px;
-      border-radius: 999px;
+      font-size: 12px;
+      color: var(--accent-gold);
+      background: rgba(197, 155, 72, 0.08);
+      border: 1px solid rgba(197, 155, 72, 0.15);
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: fadeIn 0.3s ease forwards;
+      margin: 4px 0;
+      font-family: 'Outfit', sans-serif;
     }
 
-    form#chatForm {
+    .chat-input-area {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      padding: 20px 30px;
+    }
+
+    #chatForm {
       display: flex;
-      gap: 10px;
-      padding: 16px;
-      background: white;
-      border-top: 1px solid #e4dcc9;
+      gap: 12px;
     }
 
     #msgInput {
       flex: 1;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid #d8d0bd;
-      font-size: 14.5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: var(--text-white);
+      font-size: 15px;
+      outline: none;
+      transition: all 0.3s ease;
+      font-family: 'Inter', sans-serif;
     }
 
     #msgInput:focus {
-      outline: 2px solid var(--gold);
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 10px var(--accent-gold-glow);
     }
 
-    button[type="submit"] {
-      background: var(--navy);
-      color: var(--cream);
+    .send-btn {
+      background: var(--accent-gold);
       border: none;
-      padding: 0 20px;
-      border-radius: 10px;
-      cursor: pointer;
+      color: var(--bg-dark);
+      padding: 0 25px;
+      border-radius: 12px;
+      font-weight: 700;
       font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
     }
 
-    button[type="submit"]:hover {
-      background: var(--navy-deep);
+    .send-btn:hover {
+      background: #dfb256;
+      transform: translateY(-1px);
     }
 
+    /* Analytics Panel */
     #analyticsPanel {
       display: none;
-      padding: 18px 20px;
-      background: #fbfaf5;
-      border-top: 1px solid #e4dcc9;
-      font-size: 13px;
-      max-height: 40%;
+      padding: 20px 30px;
+      background: var(--bg-dark);
+      border-top: 1px solid var(--border-color);
+      max-height: 45%;
       overflow-y: auto;
     }
 
-    #analyticsPanel h3 {
-      margin: 0 0 8px 0;
-      font-size: 14px;
-      color: var(--navy);
+    .analytics-title {
+      font-size: 16px;
+      color: var(--accent-gold);
+      margin-bottom: 12px;
+      font-weight: 600;
     }
 
     #analyticsPanel pre {
-      white-space: pre-wrap;
-      background: var(--navy-deep);
-      color: #d7e2e8;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      color: #9cdcfe;
+      overflow-x: auto;
+      font-family: 'Consolas', 'Courier New', monospace;
     }
   </style>
 </head>
 
 <body>
-  <div class="app">
+  <div class="app-container">
     <header>
-      <div>
-        <div class="brand">Northstar <span>Homes</span></div>
-        <div class="project">Riya · AI Sales Assistant · Project Northstar One, Sector 79, Gurugram</div>
+      <div class="brand-section">
+        <h1>Northstar <span>Homes</span></h1>
+        <p>Riya · AI Sales Assistant · Project Northstar One</p>
       </div>
-      <button id="endBtn">End & Analyze</button>
+      <div class="header-actions">
+        <button id="endBtn" class="end-btn">End &amp; Analyze</button>
+      </div>
     </header>
-    <div id="messages"></div>
-    <form id="chatForm">
-      <input id="msgInput" autocomplete="off" placeholder="Type in English, Hindi, or Hinglish…" />
-      <button type="submit">Send</button>
-    </form>
-    <div id="analyticsPanel"></div>
+
+    <div class="chat-body">
+      <div id="messages"></div>
+      <div id="analyticsPanel"></div>
+      <div class="chat-input-area">
+        <form id="chatForm">
+          <input id="msgInput" autocomplete="off" placeholder="Type in English, Hindi, or Hinglish…" />
+          <button type="submit" class="send-btn">Send Message</button>
+        </form>
+      </div>
+    </div>
   </div>
 
   <script>
     let sessionId = null;
 
     const messagesEl = document.getElementById('messages');
-    const form = document.getElementById('chatForm');
+    const chatForm = document.getElementById('chatForm');
     const input = document.getElementById('msgInput');
     const endBtn = document.getElementById('endBtn');
     const analyticsPanel = document.getElementById('analyticsPanel');
 
+    // Helper: Add bubble
     function addBubble(text, who) {
       const div = document.createElement('div');
       div.className = 'bubble ' + who;
@@ -220,44 +350,80 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
+    // Helper: Add event tag
     function addEventTag(events) {
       events.forEach(e => {
         const div = document.createElement('div');
         div.className = 'event-tag';
-        div.textContent = `⚙ ${e.tool} → ${e.result.status}`;
+        
+        let icon = '⚙️';
+        if (e.tool === 'book_site_visit') icon = '📅';
+        if (e.tool === 'schedule_callback') icon = '📞';
+        if (e.tool === 'escalate_to_human') icon = '👤';
+        if (e.tool === 'opt_out') icon = '🛑';
+        if (e.tool === 'end_conversation') icon = '🏁';
+        
+        div.textContent = `${icon} ${e.tool} → ${e.result.status}`;
         messagesEl.appendChild(div);
       });
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    // Greet on load
-    addBubble("Namaste! Main Riya bol rahi hoon Northstar Homes se. Main aapki madad kar sakti hoon Project Northstar One, Sector 79 Gurugram ke baare mein — 2 BHK aur 3 BHK homes available hain. Aap kis tarah ka ghar dhundh rahe hain?", 'agent');
+    // Initial greeting
+    function showInitialGreeting() {
+      messagesEl.innerHTML = '';
+      addBubble("Namaste! Main Riya bol rahi hoon Northstar Homes se. Main aapki madad kar sakti hoon Project Northstar One, Sector 79 Gurugram ke baare mein — 2 BHK aur 3 BHK homes available hain. Aap kis tarah ka ghar dhundh rahe hain?", 'agent');
+    }
 
-    form.addEventListener('submit', async (e) => {
+    showInitialGreeting();
+
+    // Chat form submit
+    chatForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = input.value.trim();
       if (!msg) return;
+      
       addBubble(msg, 'user');
       input.value = '';
 
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session_id: sessionId, message: msg })
-      });
-      const data = await res.json();
-      sessionId = data.session_id;
-      addBubble(data.reply, 'agent');
-      if (data.events && data.events.length) addEventTag(data.events);
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: sessionId, message: msg })
+        });
+        if (!res.ok) {
+          throw new Error(`Server returned status ${res.status}`);
+        }
+        const data = await res.json();
+        sessionId = data.session_id;
+        addBubble(data.reply, 'agent');
+        if (data.events && data.events.length) addEventTag(data.events);
+      } catch (err) {
+        console.error('Chat error:', err);
+        addBubble('Sorry, something went wrong. Let me reconnect.', 'agent');
+      }
     });
 
+    // End & Analyze
     endBtn.addEventListener('click', async () => {
-      if (!sessionId) { alert('Start a conversation first.'); return; }
+      if (!sessionId) { alert('Please start a conversation first.'); return; }
+      
       analyticsPanel.style.display = 'block';
-      analyticsPanel.innerHTML = '<h3>Generating analytics…</h3>';
-      const res = await fetch(`/api/end/${sessionId}`, { method: 'POST' });
-      const data = await res.json();
-      analyticsPanel.innerHTML = '<h3>Conversation Analytics</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+      analyticsPanel.innerHTML = '<div class="analytics-title">Generating conversation analytics…</div>';
+      
+      try {
+        const res = await fetch(`/api/end/${sessionId}`, { method: 'POST' });
+        if (!res.ok) {
+          throw new Error(`Server returned status ${res.status}`);
+        }
+        const data = await res.json();
+        analyticsPanel.innerHTML = '<div class="analytics-title">Conversation Analytics</div><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+        analyticsPanel.scrollTop = analyticsPanel.scrollHeight;
+      } catch (err) {
+        console.error('Analytics generation failed:', err);
+        analyticsPanel.innerHTML = '<div class="analytics-title" style="color: var(--color-danger)">Could not generate analytics</div>';
+      }
     });
   </script>
 </body>

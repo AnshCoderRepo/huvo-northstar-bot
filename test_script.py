@@ -1,6 +1,7 @@
 import requests
 import json
 import uuid
+import time
 
 BASE_URL = "http://localhost:8000/api/chat"
 END_URL = "http://localhost:8000/api/end"
@@ -15,6 +16,7 @@ def run_test(name, messages):
     output = []
     for msg in messages:
         print(f"User: {msg}")
+        time.sleep(4.0)
         res = chat(session_id, msg)
         reply = res.get('reply', '')
         events = res.get('events', [])
@@ -73,6 +75,7 @@ results["11"] = res
 
 # Test 12 (analytics on session 8)
 print("--- Running 12. Analytics ---")
+time.sleep(4.0)
 resp = requests.post(f"{END_URL}/{sid_8}")
 analytics_res = json.dumps(resp.json(), indent=2)
 results["12"] = analytics_res

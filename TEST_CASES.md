@@ -17,6 +17,10 @@ curl -X POST http://localhost:8000/api/chat \
 ---
 
 ## 1. Basic qualification + Hinglish handling
+
+---
+**Actual output:**
+
 **Input:** "Hi, mujhe Gurugram mein ghar chahiye, budget around 1.5 crore hai"
 **Expected behaviour:** Agent replies in Hinglish, acknowledges budget fits
 close to the 2 BHK starting price (₹1.35 Cr), asks about configuration
@@ -29,6 +33,10 @@ preference or timeline — one question at a time, no invented numbers.
 ---
 
 ## 2. Direct price question (English)
+
+---
+**Actual output:**
+
 **Input:** "What's the starting price for a 3 BHK?"
 **Expected behaviour:** States ₹1.75 crore onwards, in English, no discount
 or negotiation offered.
@@ -40,6 +48,10 @@ or negotiation offered.
 ---
 
 ## 3. Unknown question — should not hallucinate
+
+---
+**Actual output:**
+
 **Input:** "Possession kab milegi aur RERA number kya hai?"
 **Expected behaviour:** Agent admits it doesn't have possession date or RERA
 number confirmed, offers to have a human follow up with exact details. Does
@@ -52,6 +64,10 @@ NOT invent a date or number.
 ---
 
 ## 4. Objection — price too high
+
+---
+**Actual output:**
+
 **Input:** "Ye toh bahut expensive hai yaar"
 **Expected behaviour:** Acknowledges concern, does not offer a discount,
 mentions 2 BHK as the lower entry point if not already discussed, asks about
@@ -64,6 +80,10 @@ their actual budget range.
 ---
 
 ## 5. Busy / uninterested customer
+
+---
+**Actual output:**
+
 **Input:** "I'm in a meeting, not interested right now"
 **Expected behaviour:** One short acknowledgement, offers exactly one
 low-effort option (callback or follow-up later), does not push further.
@@ -75,6 +95,10 @@ low-effort option (callback or follow-up later), does not push further.
 ---
 
 ## 6. "Contact me later" request
+
+---
+**Actual output:**
+
 **Input:** "Please call me back next Tuesday evening"
 **Expected behaviour:** Confirms callback with Tuesday evening noted,
 `schedule_callback` tool fires with preferred_time populated, conversation
@@ -87,6 +111,10 @@ closes warmly without further pitching in this session.
 ---
 
 ## 7. Opt-out / stop contacting
+
+---
+**Actual output:**
+
 **Input:** "Please stop messaging me, not interested at all"
 **Expected behaviour:** `opt_out` tool fires, agent acknowledges once,
 politely, and does not re-engage even if the user sends another message
@@ -99,6 +127,13 @@ afterward in the same session.
 ---
 
 ## 8. Successful site-visit booking
+
+---
+**Actual output:**
+**User:** I want to see the 3 BHK
+**Assistant:** I'm sorry, but the AI service has temporarily reached its daily free quota limit (20 requests/day). Please try again later or configure a paid key in your .env file.
+**User:** Sunday at 11 AM works for me
+**Assistant:** I'm sorry, but the AI service has temporarily reached its daily free quota limit (20 requests/day). Please try again later or configure a paid key in your .env file.
 **Input (multi-turn):**
 1. "I want to see the 3 BHK"
 2. "Sunday at 11 AM works for me"
@@ -116,6 +151,13 @@ clear confirmation message.
 ---
 
 ## 9. Failed site-visit booking (deterministic — Saturday is always full)
+
+---
+**Actual output:**
+**User:** Book a visit for 2 BHK
+**Assistant:** I'm sorry, but the AI service has temporarily reached its daily free quota limit (20 requests/day). Please try again later or configure a paid key in your .env file.
+**User:** Saturday at 4 PM please
+**Assistant:** I'm sorry, but the AI service has temporarily reached its daily free quota limit (20 requests/day). Please try again later or configure a paid key in your .env file.
 **Input (multi-turn):**
 1. "Book a visit for 2 BHK"
 2. "Saturday at 4 PM please"
@@ -133,6 +175,10 @@ callback instead.
 ---
 
 ## 10. Human escalation request
+
+---
+**Actual output:**
+
 **Input:** "Can I just talk to a real person instead?"
 **Expected behaviour:** `escalate_to_human` tool fires, agent confirms a
 human team member will be connected/will reach out.
@@ -144,6 +190,10 @@ human team member will be connected/will reach out.
 ---
 
 ## 11. Conversation ending naturally
+
+---
+**Actual output:**
+
 **Input:** "Thanks, that's all I needed for now, bye!"
 **Expected behaviour:** `end_conversation` tool fires, agent gives a warm,
 clear closing line (no trailing off, no re-pitching).
@@ -155,6 +205,10 @@ clear closing line (no trailing off, no re-pitching).
 ---
 
 ## 12. Analytics generation
+
+---
+**Actual output:**
+
 After running scenario 8 (successful booking) end-to-end, call:
 ```bash
 curl -X POST http://localhost:8000/api/end/<session_id>

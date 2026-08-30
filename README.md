@@ -1,122 +1,105 @@
-# Northstar Homes — AI Sales Agent (Riya)
+# Northstar Homes – AI Sales Agent (Riya)
 
-An AI conversational sales agent for a fictional real-estate project
-(**Project Northstar One**, Sector 79, Gurugram), built for the Huvo AI
-Forward Deployed Engineer assignment.
-
-- **Backend:** FastAPI (Python)
-- **Frontend:** Single static HTML/JS page (no framework, kept intentionally simple)
-- **LLM:** OpenAI Chat Completions API with function/tool calling
-- **Same system prompt powers both chat and voice/calling** — see `app/prompt.py`
+An AI‑driven conversational sales agent for the fictional **Northstar One** real‑estate project (Sector 79, Gurugram). The bot qualifies leads, handles objections, and books site visits—all powered by a single system prompt that works for both chat and voice interactions.
 
 ---
 
-## 1. How to run
+## 📦 Tech Stack
+- **Backend**: FastAPI (Python)
+- **Frontend**: Minimal static HTML/JS (no framework)
+- **LLM**: OpenAI Chat Completion API (function/tool calling)
+- **Prompt**: `app/prompt.py` – the core system prompt
 
+---
+
+## 🚀 Quick Start (Recruiter Friendly)
 ### Prerequisites
-- Python 3.10+
-- An OpenAI API key
+- **Python 3.10+** (we recommend using the bundled `pythoncore‑3.14‑64` on Windows)
+- **OpenAI API key** – sign up at https://platform.openai.com and generate a key.
 
-### Steps
+### Setup Steps
 ```bash
-git clone <your-repo-url>
+# 1. Clone the repo (you've already done this)
+git clone https://github.com/AnshCoderRepo/huvo-northstar-bot.git
 cd huvo-northstar-bot
 
+# 2. Create a virtual environment (highly recommended)
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+# Windows activation
+venv\Scripts\activate
+# macOS / Linux activation
+source venv/bin/activate
 
+# 3. Install dependencies
 pip install -r requirements.txt
 
+# 4. Configure environment variables
 cp .env.example .env
-# then edit .env and paste your OPENAI_API_KEY
+# Edit .env and paste your OpenAI key:
+# OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxxxxxx
 
+# 5. Run the application
 python run.py
 ```
-Open **http://localhost:8000** in your browser. That's the whole app —
-chat with Riya, then click **"End & Analyze"** to generate the analytics
-JSON for that conversation.
+Open **http://localhost:8000** in a browser. You’ll see a simple chat UI where you can talk to *Riya*.
 
-### API endpoints (if you want to test with curl/Postman)
-| Method | Path | Purpose |
+---
+
+## 📡 API Endpoints (for testing with curl / Postman)
+| Method | Path | Description |
 |---|---|---|
-| POST | `/api/chat` | `{session_id, message}` → agent reply + any tool events |
-| POST | `/api/end/{session_id}` | Generates analytics JSON for that session |
-| GET | `/api/history/{session_id}` | Raw transcript, for debugging |
+| `POST` | `/api/chat` | Send `{ "session_id": null, "message": "Hi" }` → agent reply |
+| `POST` | `/api/end/{session_id}` | End a conversation and receive analytics JSON |
+| `GET` | `/api/history/{session_id}` | Raw transcript for debugging |
 
 ---
 
-## 2. Design overview
-
-### The prompt (`app/prompt.py`)
-This is the core deliverable. It's written as a single system prompt that
-works identically for chat and voice, and covers:
-- Natural conversation + lead qualification (budget, configuration,
-  timeline, purpose) asked one question at a time, never as a rigid form
-- English / Hindi / Hinglish, auto-detected and mirrored
-- Objection handling (price, "let me think", competitor comparisons, trust)
-- Busy/uninterested customers — acknowledge once, offer one alternative, don't push
-- "Contact me later" — logged and conversation closed politely
-- Opt-out / "stop contacting me" — hard stop, no re-engagement
-- Unknown questions — never invents prices, dates, discounts, or availability
-- Site-visit booking, including failure handling
-- Human escalation triggers
-- Clear, warm conversation endings
-
-### Agent actions as tools, not free text
-Rather than asking the model to describe actions in prose (which is hard to
-grade/parse reliably), the model calls **structured tools**:
-`book_site_visit`, `schedule_callback`, `escalate_to_human`, `opt_out`,
-`end_conversation`. Each tool call is logged and shown in the UI as a small
-event tag, and feeds directly into analytics.
-
-### Simulated booking backend
-There's no real calendar system, so booking is simulated in
-`app/llm_client.py::simulate_book_site_visit`. **Any date containing
-"Saturday" is deterministically treated as fully booked** so that booking
-failure behaviour is reproducible on demand for grading/demo purposes — all
-other dates succeed. This is a simplification, documented here rather than
-hidden.
-
-### Analytics
-After a conversation ends, the full transcript is sent to the model a second
-time with a strict JSON-only extraction prompt, producing fields like
-`configuration_interest`, `budget_mentioned`, `interest_level`,
-`site_visit_status`, `follow_up_required`, `do_not_contact`, etc. See
-`app/llm_client.py::ANALYTICS_PROMPT` for the exact schema.
-
-### Memory
-Conversation history is kept in-memory per `session_id` (a dict on the
-FastAPI process). This is sufficient for a single-process demo; a real
-deployment would use Redis or a database instead.
+## 🧪 Running the Provided Test Cases
+```bash
+python run_tests.py
+```
+The script walks through the test scenarios in `TEST_CASES.md` and prints a pass/fail summary.
 
 ---
 
-## 3. Key assumptions
-- Only the facts given in the assignment brief (location, configurations,
-  starting prices) are treated as "known" — everything else (possession
-  date, amenities, RERA number, discounts, exact availability) is
-  intentionally treated as unknown so the agent never hallucinates.
-- "Voice/calling" support is addressed at the **prompt level** (short,
-  markdown-free, spoken-friendly responses) rather than an actual telephony
-  integration, since the assignment scope is a text-based bot with a simple
-  web interface.
-- Hinglish detection is left to the LLM's natural language understanding
-  rather than a separate language-detection library, since GPT-4o-mini
-  handles this well natively.
+## 🛠️ Project Structure
+```
+├─ app/                # FastAPI app and business logic
+│   ├─ __init__.py
+│   ├─ main.py         # FastAPI entry point
+│   ├─ llm_client.py   # LLM wrapper, tool definitions, analytics
+│   └─ prompt.py       # System prompt used by the model
+├─ static/             # Front‑end HTML/JS (single page)
+├─ requirements.txt    # Python dependencies (includes openai)
+├─ .env.example        # Template for environment variables
+├─ TEST_CASES.md       # Manual test scenarios
+└─ run.py              # Convenience script to launch the server
+```
 
-## 4. Known limitations
-- In-memory session store — restarting the server loses all conversations.
-- Booking "failure" is deterministic (Saturday only) rather than backed by a
-  real inventory system — a simplification for demo reproducibility.
-- No authentication/rate-limiting — not intended for production traffic.
-- Analytics extraction depends on the LLM reading its own transcript
-  correctly; for a production system this would ideally be backed by
-  explicit state tracked during the conversation instead of post-hoc
-  inference.
-- No automated test suite (pytest) — see `TEST_CASES.md` for manually
-  verified scenario-based test cases instead, given the assignment's time
-  constraints.
+---
 
-## 5. AI tools used
-- Claude (Anthropic) was used to help design the system prompt structure,
-  scaffold the FastAPI backend, and write this README.
+## 📖 How It Works
+1. **Prompt design** – `app/prompt.py` contains a giant system prompt that:
+   - Handles English, Hindi, and Hinglish automatically.
+   - Qualifies the lead (budget, configuration, timeline) one question at a time.
+   - Uses structured **tools** (`book_site_visit`, `schedule_callback`, …) instead of free‑text actions, making downstream analytics reliable.
+2. **Site‑visit booking** – simulated in code; any date containing the word *Saturday* is deliberately marked as fully booked to showcase failure handling.
+3. **Analytics** – after a session ends, the transcript is re‑sent to the model with a JSON‑only extraction prompt (`ANALYTICS_PROMPT`). The resulting JSON is returned by `/api/end/`.
+
+---
+
+## ⚠️ Known Limitations
+- In‑memory session store – restarting the server clears all conversations.
+- No real calendar integration – booking is deterministic for demo purposes.
+- No authentication or rate‑limiting – this is a proof‑of‑concept, not production‑ready.
+- No automated test suite (pytest) – tests are manual, described in `TEST_CASES.md`.
+
+---
+
+## 🙋‍♀️ Want to Contribute?
+Feel free to open issues or PRs. The repo is deliberately lightweight to focus on prompt engineering and tool‑calling mechanics.
+
+---
+
+## 🎉 Enjoy!
+Drop a message to the bot, explore the conversation flow, and see the analytics JSON at the end of each session.

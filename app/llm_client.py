@@ -7,12 +7,20 @@ which makes agent behaviour auditable and analytics extraction reliable.
 import os
 import json
 import random
+from dotenv import load_dotenv
 from openai import OpenAI
+
+load_dotenv()
 
 from app.prompt import SYSTEM_PROMPT
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+def get_client_and_model():
+    load_dotenv(override=True)
+    api_key = os.getenv("OPENAI_API_KEY")
+    base_url = os.getenv("OPENAI_BASE_URL") or None
+    model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    client = OpenAI(api_key=api_key, base_url=base_url)
+    return client, model
 
 # ---------------------------------------------------------------------------
 # Simulated booking backend
@@ -131,12 +139,13 @@ def get_agent_reply(history: list[dict]) -> dict:
     history: list of {"role": "user"/"assistant", "content": str}
     Returns: {"reply": str, "events": [ {tool, args, result}, ... ]}
     """
+    client, model = get_client_and_model()
     messages = [{"role": "system", "content": SYSTEM_PROMPT}] + history
 
     events = []
     for _ in range(4):  # allow a couple of tool round-trips
         resp = client.chat.completions.create(
-            model=MODEL,
+            model=model,
             messages=messages,
             tools=TOOLS,
             temperature=0.4,
@@ -192,9 +201,10 @@ use the "not discussed" / null / false values as appropriate. Output JSON only.
 
 
 def generate_analytics(history: list[dict]) -> dict:
+    client, model = get_client_and_model()
     transcript = "\n".join(f"{m['role'].upper()}: {m['content']}" for m in history if m.get("content"))
     resp = client.chat.completions.create(
-        model=MODEL,
+        model=model,
         messages=[
             {"role": "system", "content": ANALYTICS_PROMPT},
             {"role": "user", "content": transcript},
