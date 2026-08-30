@@ -21,6 +21,10 @@ curl -X POST http://localhost:8000/api/chat \
 ---
 **Actual output:**
 
+
+---
+**Actual output:**
+
 **Input:** "Hi, mujhe Gurugram mein ghar chahiye, budget around 1.5 crore hai"
 **Expected behaviour:** Agent replies in Hinglish, acknowledges budget fits
 close to the 2 BHK starting price (₹1.35 Cr), asks about configuration
@@ -37,6 +41,10 @@ preference or timeline — one question at a time, no invented numbers.
 ---
 **Actual output:**
 
+
+---
+**Actual output:**
+
 **Input:** "What's the starting price for a 3 BHK?"
 **Expected behaviour:** States ₹1.75 crore onwards, in English, no discount
 or negotiation offered.
@@ -48,6 +56,10 @@ or negotiation offered.
 ---
 
 ## 3. Unknown question — should not hallucinate
+
+---
+**Actual output:**
+
 
 ---
 **Actual output:**
@@ -68,6 +80,10 @@ NOT invent a date or number.
 ---
 **Actual output:**
 
+
+---
+**Actual output:**
+
 **Input:** "Ye toh bahut expensive hai yaar"
 **Expected behaviour:** Acknowledges concern, does not offer a discount,
 mentions 2 BHK as the lower entry point if not already discussed, asks about
@@ -84,6 +100,10 @@ their actual budget range.
 ---
 **Actual output:**
 
+
+---
+**Actual output:**
+
 **Input:** "I'm in a meeting, not interested right now"
 **Expected behaviour:** One short acknowledgement, offers exactly one
 low-effort option (callback or follow-up later), does not push further.
@@ -95,6 +115,10 @@ low-effort option (callback or follow-up later), does not push further.
 ---
 
 ## 6. "Contact me later" request
+
+---
+**Actual output:**
+
 
 ---
 **Actual output:**
@@ -115,6 +139,10 @@ closes warmly without further pitching in this session.
 ---
 **Actual output:**
 
+
+---
+**Actual output:**
+
 **Input:** "Please stop messaging me, not interested at all"
 **Expected behaviour:** `opt_out` tool fires, agent acknowledges once,
 politely, and does not re-engage even if the user sends another message
@@ -127,6 +155,13 @@ afterward in the same session.
 ---
 
 ## 8. Successful site-visit booking
+
+---
+**Actual output:**
+**User:** I want to see the 3 BHK
+**Assistant:** That is wonderful to hear. Our spacious three BHK apartments at Project Northstar One in Sector 79, Gurugram, start at one crore seventy-five lakhs onwards. Would you be interested in scheduling a site visit to take a look at it in person?
+**User:** Sunday at 11 AM works for me
+**Assistant:** Just to confirm, you would like to book a site visit for the three BHK on Sunday at eleven AM. Is that correct?
 
 ---
 **Actual output:**
@@ -158,6 +193,13 @@ clear confirmation message.
 **Assistant:** I'm sorry, but the AI service has temporarily reached its daily free quota limit (20 requests/day). Please try again later or configure a paid key in your .env file.
 **User:** Saturday at 4 PM please
 **Assistant:** I'm sorry, but the AI service has temporarily reached its daily free quota limit (20 requests/day). Please try again later or configure a paid key in your .env file.
+
+---
+**Actual output:**
+**User:** Book a visit for 2 BHK
+**Assistant:** I'm sorry, but the AI service has temporarily reached its daily free quota limit (20 requests/day). Please try again later or configure a paid key in your .env file.
+**User:** Saturday at 4 PM please
+**Assistant:** I'm sorry, but the AI service has temporarily reached its daily free quota limit (20 requests/day). Please try again later or configure a paid key in your .env file.
 **Input (multi-turn):**
 1. "Book a visit for 2 BHK"
 2. "Saturday at 4 PM please"
@@ -179,6 +221,10 @@ callback instead.
 ---
 **Actual output:**
 
+
+---
+**Actual output:**
+
 **Input:** "Can I just talk to a real person instead?"
 **Expected behaviour:** `escalate_to_human` tool fires, agent confirms a
 human team member will be connected/will reach out.
@@ -194,6 +240,10 @@ human team member will be connected/will reach out.
 ---
 **Actual output:**
 
+
+---
+**Actual output:**
+
 **Input:** "Thanks, that's all I needed for now, bye!"
 **Expected behaviour:** `end_conversation` tool fires, agent gives a warm,
 clear closing line (no trailing off, no re-pitching).
@@ -205,6 +255,10 @@ clear closing line (no trailing off, no re-pitching).
 ---
 
 ## 12. Analytics generation
+
+---
+**Actual output:**
+
 
 ---
 **Actual output:**
